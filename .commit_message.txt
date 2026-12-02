@@ -1,1 +1,1 @@
-📝 docs(pdca): familyoffice-ci-debt-cleanup Plan — npm audit 79건 (critical 5/high 15) + CodeQL v2→v3 2 workflows, 4 옵션 (A non-breaking 권장), Open Q1~Q5 Design 확정 예정
+🔧 GitHub Actions 러너를 ubuntu-24.04 로 고정 — ubuntu-latest(26.04)에서 Playwright 설치 실패

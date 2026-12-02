@@ -1,9 +1,14 @@
-import { NextResponse } from 'next/server';
+import {
+  NextResponse,
+  type NextFetchEvent,
+  type NextRequest,
+} from 'next/server';
 import {
   clerkClient,
   clerkMiddleware,
   createRouteMatcher,
 } from '@clerk/nextjs/server';
+import { shouldBypassClerk } from '@/lib/auth/clerk-config';
 import { globalRateLimit } from '@/lib/rate-limit';
 import {
   autoSecurityResponse,
@@ -23,6 +28,10 @@ const isProtectedApiRoute = createRouteMatcher([
   '/api/internal(.*)',
 ]);
 
+// 관리자 페이지 — 로그인하지 않은 방문자는 페이지와 Server Action(POST /admin*) 모두 차단.
+// 관리자 여부(ADMIN_EMAILS)는 각 Server Action / API 가 다시 확인한다.
+const isAdminPageRoute = createRouteMatcher(['/admin(.*)']);
+
 // 온보딩이 필요한 경로 (인증된 사용자가 접근하는 주요 페이지)
 const isOnboardingRequiredRoute = createRouteMatcher([
   '/dashboard(.*)',
@@ -37,7 +46,10 @@ const isOnboardingExcludedRoute = createRouteMatcher([
   '/_next(.*)',
 ]);
 
-export default clerkMiddleware(async (auth, request) => {
+// 미들웨어가 쓰는 인증 정보는 userId 하나뿐이다. Clerk 가 없을 때 같은 모양의 대체 함수를 넘긴다.
+type MiddlewareAuth = () => Promise<{ userId: string | null }>;
+
+async function handleRequest(auth: MiddlewareAuth, request: NextRequest) {
   // 0. 의심스러운 활동 감지 및 자동 대응
   const suspiciousActivity = detectSuspiciousActivity(request);
   if (suspiciousActivity.isSuspicious) {
@@ -85,6 +97,31 @@ export default clerkMiddleware(async (auth, request) => {
         },
         request
       );
+    }
+  }
+
+  // 1.2 관리자 페이지: 로그인 필수
+  // 로컬 개발(NODE_ENV=development)은 checkAdminPermissions 의 개발 우회와 맞춰 건너뛴다.
+  // Vercel Preview·Production 은 NODE_ENV=production 이라 이 분기에 해당하지 않는다.
+  if (isAdminPageRoute(request) && process.env.NODE_ENV !== 'development') {
+    const { userId } = await auth();
+    if (!userId) {
+      await logSecurityEvent(
+        {
+          type: 'invalid_auth',
+          severity: 'high',
+          description: `Unauthenticated ${request.method} to admin page ${request.nextUrl.pathname}`,
+          additional_data: {
+            path: request.nextUrl.pathname,
+            method: request.method,
+          },
+        },
+        request
+      );
+
+      const signInUrl = new URL('/auth/sign-in', request.url);
+      signInUrl.searchParams.set('redirect_url', request.nextUrl.pathname);
+      return NextResponse.redirect(signInUrl);
     }
   }
 
@@ -236,7 +273,29 @@ export default clerkMiddleware(async (auth, request) => {
   response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
 
   return response;
-});
+}
+
+const withClerk = clerkMiddleware((auth, request) =>
+  handleRequest(auth, request)
+);
+
+// Clerk 키가 없으면 clerkMiddleware 가 모든 요청에서 예외를 던져 사이트 전체가 500 이 된다.
+// Clerk 키는 Production 에만 있으므로 Vercel Preview 가 그렇다.
+// Vercel Preview·로컬 개발에서만 '아무도 로그인하지 않은' 상태로 대신 처리한다(lib/auth/clerk-config).
+// → 공개 페이지는 열리고, /admin·보호 API 는 미로그인과 똑같이 막힌다.
+// 그 밖의 배포(Vercel Production, Vercel 밖의 운영 서버)는 키가 빠지면 바로 실패해서
+// 설정 누락이 드러나게 둔다.
+const signedOut: MiddlewareAuth = async () => ({ userId: null });
+
+export default function middleware(
+  request: NextRequest,
+  event: NextFetchEvent
+) {
+  if (shouldBypassClerk()) {
+    return handleRequest(signedOut, request);
+  }
+  return withClerk(request, event);
+}
 
 export const config = {
   matcher: [
