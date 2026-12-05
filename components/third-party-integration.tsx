@@ -4,7 +4,6 @@ import { Analytics as VercelAnalytics } from '@vercel/analytics/react';
 import { SpeedInsights } from '@vercel/speed-insights/next';
 import { Toaster } from '@/components/ui/sonner';
 import { Analytics } from '@/components/analytics/analytics';
-import { ChannelTalk } from '@/components/analytics/channel-talk';
 import ExternalScripts from '@/components/analytics/external-scripts';
 import { KoreanPerformanceTracker } from '@/components/analytics/korean-performance-tracker';
 import { WebVitalsTracker } from '@/components/analytics/web-vitals-tracker';
@@ -34,7 +33,6 @@ export function ThirdPartyIntegration() {
       <KakaoPixel pixelId={KAKAO_PIXEL_ID} debug={IS_DEVELOPMENT} />
       <KakaoSDK javascriptKey={KAKAO_JAVASCRIPT_KEY} debug={IS_DEVELOPMENT} />
       <ExternalScripts />
-      <ChannelTalk />
 
       {/* SEO 성과 추적 시스템 */}
       <SEOTrackerInit

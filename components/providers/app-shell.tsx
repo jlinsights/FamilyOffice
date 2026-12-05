@@ -22,7 +22,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* 🚀 Core Web Vitals 성능 모니터링 */}
       <CoreWebVitals />
 
-      {/* 맨 위로 가기 버튼 (채널톡 위에 표시) */}
+      {/* 맨 위로 가기 버튼 */}
       <ScrollToTop />
 
       {/* 🚀 PWA Components */}

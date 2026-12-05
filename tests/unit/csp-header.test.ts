@@ -55,11 +55,16 @@ describe('운영 Content-Security-Policy', () => {
     }
   );
 
-  it("media-src 가 'self' 와 Channel Talk 알림음만 허용한다", () => {
-    expect(directives.get('media-src')).toEqual([
-      "'self'",
-      'https://cdn.channel.io',
-    ]);
+  it("media-src 는 'self' 만 허용한다", () => {
+    expect(directives.get('media-src')).toEqual(["'self'"]);
+  });
+
+  it('Channel Talk(channel.io) 호스트를 어떤 지시어에도 열지 않는다', () => {
+    for (const [name, sources] of directives) {
+      for (const source of sources) {
+        expect(`${name} ${source}`).not.toMatch(/channel\.io/);
+      }
+    }
   });
 
   it('connect-src 에 쓰지 않는 외부 CDN 을 열지 않는다', () => {
