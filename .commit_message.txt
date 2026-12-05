@@ -1,1 +1,1 @@
-🔥 chore: remove Channel Talk widget, CSP hosts, types, and #ch-plugin styles
+🔥 ci: remove broken Comprehensive Testing Suite workflow duplicated by ci.yml and enhanced-ci.yml
