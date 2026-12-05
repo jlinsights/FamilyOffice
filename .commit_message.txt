@@ -1,1 +1,1 @@
-🔥 ci: remove broken Comprehensive Testing Suite workflow duplicated by ci.yml and enhanced-ci.yml
+🔒 fix(deps): clear all 8 critical npm advisories — next 16.4.6, @clerk/nextjs 6.39.10, @sentry/nextjs 10.78.0, fast-xml-parser override
