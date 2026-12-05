@@ -830,21 +830,9 @@ iframe[src*='vercel.com/toolbar'] {
         border-box;
   }
 
-  /* 헤더 고정 및 채널톡 표시 개선 */
+  /* 헤더 고정 */
   body {
     padding-top: 64px; /* 헤더 높이만큼 padding 추가 */
-  }
-
-  /* 채널톡 모바일 최적화 - 기본 스타일 유지 */
-  @media (max-width: 768px) {
-    #ch-plugin {
-      z-index: 1000000 !important;
-    }
-  }
-
-  /* 채널톡 위치 고정 강제 (스크롤 시 따라오도록) */
-  #ch-plugin {
-    position: fixed !important;
   }
 
   /* 헤더 고정 강화 */
@@ -2227,10 +2215,10 @@ button.btn-consultation:hover,
   pointer-events: none;
 }
 
-/* Ensure floating button is above all possible overlays but below Channel Talk */
+/* Ensure floating button is above all possible overlays */
 .cal-com-floating-force,
 .cal-com-floating-force * {
-  z-index: 999999 !important; /* 채널톡보다 낮은 우선순위 유지 */
+  z-index: 999999 !important;
 }
 
 /* Mobile optimization for floating button */
@@ -2254,7 +2242,7 @@ html > .cal-com-floating-force {
   position: fixed !important;
   bottom: 24px !important;
   right: 24px !important;
-  z-index: 999999 !important; /* 채널톡보다 낮은 우선순위 유지 */
+  z-index: 999999 !important;
 }
 
 /* Ensure no parent transform affects the button */

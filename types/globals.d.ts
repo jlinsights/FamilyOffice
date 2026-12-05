@@ -145,18 +145,6 @@ declare global {
       };
     };
 
-    // Channel.io
-    ChannelIO?: {
-      (method: 'boot', options: unknown): void;
-      (method: 'shutdown'): void;
-      (method: 'showMessenger'): void;
-      (method: 'hideMessenger'): void;
-      (method: 'openChat', chatId?: string | number, message?: string): void;
-      (method: 'track', eventName: string, eventProperty?: unknown): void;
-      q?: unknown[];
-      c?: (args: unknown) => void;
-    };
-    ChannelIOInitialized?: boolean;
 
     // HubSpot
     hbspt?: {
