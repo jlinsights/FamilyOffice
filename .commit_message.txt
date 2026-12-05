@@ -1,1 +1,1 @@
-🔧 GitHub Actions 러너를 ubuntu-24.04 로 고정 — ubuntu-latest(26.04)에서 Playwright 설치 실패
+🔥 chore: remove Channel Talk widget, CSP hosts, types, and #ch-plugin styles
